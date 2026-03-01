@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drip Client Vietnam - Login</title>
+    <style>
+        /* CSS variables for Discord Theme */
+        :root {
+            --bg-primary: #36393f;
+            --bg-secondary: #2f3136;
+            --bg-tertiary: #202225;
+            --bg-floating: #18191c;
+            --text-normal: #dcddde;
+            --text-muted: #72767d;
+            --header-primary: #ffffff;
+            --brand-color: #5865F2;
+            --brand-hover: #4752C4;
+            --danger: #ed4245;
+            --channel-hover: #393c43;
+            --channel-active: #4f545c52;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-normal);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://cdn.discordapp.com/attachments/111/111/bg.png'); /* Placeholder cho hình nền mờ nếu có */
+            background-color: var(--bg-primary);
+        }
+
+        .login-box {
+            background-color: var(--bg-secondary);
+            padding: 32px;
+            border-radius: 8px;
+            width: 480px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .login-box h2 {
+            color: var(--header-primary);
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+
+        .login-box p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid #040405;
+            border-radius: 3px;
+            color: var(--text-normal);
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--brand-color);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--brand-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background-color: var(--brand-hover);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* --- MAIN APP SCREEN --- */
+        #app-screen {
+            display: none; /* Ẩn mặc định */
+            width: 100%;
+            height: 100%;
+            flex-direction: row;
+        }
+
+        /* Server Bar (Leftmost) */
+        .server-bar {
+            width: 72px;
+            background-color: var(--bg-tertiary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 12px;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .server-icon {
+            width: 48px;
+            height: 48px;
+            background-color: var(--bg-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-normal);
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .server-icon:hover, .server-icon.active {
+            background-color: var(--brand-color);
+            border-radius: 16px;
+            color: white;
+        }
+
+        /* Sidebar (Channels) */
+        .sidebar {
+            width: 240px;
+            background-color: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            font-weight: bold;
+            color: var(--header-primary);
+            cursor: pointer;
+        }
+
+        .sidebar-header:hover {
+            background-color: var(--channel-hover);
+        }
+
+        .channel-list {
+            flex: 1;
+            padding: 16px 8px;
+            overflow-y: auto;
+        }
+
+        .channel-item {
+            padding: 6px 8px;
+            margin-bottom: 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .channel-item::before {
+            content: '#';
+            margin-right: 8px;
+            font-size: 18px;
+            font-weight: normal;
+        }
+
+        .channel-item:hover {
+            background-color: var(--channel-hover);
+            color: var(--text-normal);
+        }
+
+        .channel-item.active {
+            background-color: var(--channel-active);
+            color: var(--header-primary);
+        }
+
+        /* User Area at bottom of sidebar */
+        .user-area {
+            height: 52px;
+            background-color: #292b2f;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--danger);
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info .name {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--header-primary);
+        }
+
+        .user-info .status {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Chat / Main Content Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-primary);
+            position: relative;
+        }
+
+        .chat-header {
+            height: 48px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--bg-floating);
+        }
+
+        .hamburger {
+            display: none;
+            font-size: 24px;
+            margin-right: 15px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .hamburger:hover {
+            color: var(--header-primary);
+        }
+
+        .chat-header h3 {
+            color: var(--header-primary);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-header h3::before {
+            content: '#';
+            margin-right: 8px;
+            color: var(--text-muted);
+            font-size: 20px;
+        }
+
+        .chat-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* Message Styling */
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--brand-color);
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .message-content .sender {
+            font-weight: bold;
+            color: var(--header-primary);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sender span.time {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: normal;
+        }
+
+        .sender span.bot-tag {
+            background-color: var(--brand-color);
+            color: white;
+            font-size: 10px;
+            padding: 2px 4px;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+
+        .text-body {
+            line-height: 1.5;
+        }
+
+        /* Custom UI Elements within Chat */
+        .embed-box {
+            background-color: var(--bg-secondary);
+            border-left: 4px solid var(--danger);
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+            max-width: 500px;
+        }
+
+        .key-box {
+            background-color: #111214;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 18px;
+            color: #43b581;
+            letter-spacing: 2px;
+            margin: 10px 0;
+            display: inline-block;
+            user-select: all;
+        }
+
+        .maintenance-btn {
+            background-color: #4f545c;
+            color: #dcddde;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 3px;
+            font-size: 14px;
+            margin-top: 10px;
+            cursor: not-allowed;
+            display: block;
+            width: 250px;
+            text-align: left;
+            opacity: 0.7;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                left: -240px;
+                height: 100%;
+                z-index: 20;
+            }
+            .sidebar.show {
+                left: 72px;
+            }
+            .hamburger {
+                display: block;
+            }
+            .server-bar {
+                z-index: 30;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>Chào mừng trở lại!</h2>
+            <p>Rất vui khi thấy bạn quay lại hệ thống.</p>
+            
+            <div class="input-group">
+                <label>Tài khoản</label>
+                <input type="text" id="username" placeholder="Nhập tài khoản admin...">
+            </div>
+            
+            <div class="input-group">
+                <label>Mật khẩu</label>
+                <input type="password" id="password" placeholder="Nhập mật khẩu...">
+            </div>
+
+            <button class="login-btn" onclick="checkLogin()">Đăng Nhập</button>
+            <div class="error-msg" id="error-text">Tài khoản hoặc mật khẩu không chính xác!</div>
+        </div>
+    </div>
+
+    <div id="app-screen">
+        <div class="server-bar">
+            <div class="server-icon active">DV</div> <div class="server-icon" style="background-color: #43b581; font-size: 24px;">+</div>
+        </div>
+
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                Drip Client Vietnam
+            </div>
+            <div class="channel-list">
+                <div class="channel-item active" onclick="switchTab('thong-bao', 'thông-báo-hệ-thống')">thông-báo-hệ-thống</div>
+                <div class="channel-item" onclick="switchTab('key-drip', 'key-drip')">key-drip</div>
+                <div class="channel-item" onclick="switchTab('drip-status', 'drip')">drip</div>
+            </div>
+            <div class="user-area">
+                <div class="user-avatar">AD</div>
+                <div class="user-info">
+                    <div class="name">khoabug111</div>
+                    <div class="status">#Admin Server</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div class="chat-header">
+                <div class="hamburger" onclick="toggleSidebar()">☰</div>
+                <h3 id="current-channel-name">thông-báo-hệ-thống</h3>
+            </div>
+
+            <div class="chat-content" id="tab-thong-bao">
+                <div class="message">
+                    <div class="message-avatar">SYS</div>
+                    <div class="message-content">
+                        <div class="sender">Hệ thống Admin <span class="bot-tag">BOT</span> <span class="time">Hôm nay lúc 10:00 AM</span></div>
+                        <div class="text-body">
+                            Chào mừng bạn đến với **Drip Client Vietnam**! <br><br>
+                            <div class="embed-box">
+                                <strong>⚠️ Tình hình các Server Log Hack:</strong><br>
+                                Hiện tại hệ thống đang có lượng truy cập lớn. Các server log hack đang trong trạng thái quá tải không xin vui lòng kiên nhẫn. Đội ngũ admin đang nỗ lực tối ưu hóa và sẽ có thông báo mới nhất tại đây.<br><br>
+                                <em>Cảm ơn các bạn đã đồng hành cùng Drip Client Vietnam.</em>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-content hidden" id="tab-key-drip">
+                <div class="message">
+                    <div class="message-avatar" style="background-color: #f1c40f;">KEY</div>
+                    <div class="message-content">
+                        <div class="sender">Key Master <span class="bot-tag">BOT</span> <span class="time">Hôm nay lúc 10:05 AM</span></div>
+                        <div class="text-body">
+                            Dưới đây là Key Drip mới nhất dành cho anh em. Vui lòng copy để sử dụng:<br>
+                            <div class="key-box">93847261501</div><br>
+                            <span style="color: var(--text-muted); font-size: 13px;">👁️ Đang có <strong>1,492</strong> người nhấn vào và sử dụng key này.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-content hidden" id="tab-drip-status">
+                <div class="message">
+                    <div class="message-avatar" style="background-color: var(--danger);">DEV</div>
+                    <div class="message-content">
+                        <div class="sender">Server Status <span class="bot-tag">BOT</span> <span class="time">Hôm nay lúc 10:06 AM</span></div>
+                        <div class="text-body">
+                            Tình trạng các phiên bản Drip hiện tại:<br>
+                            
+                            <button class="maintenance-btn">
+                                🔴 Drip Non Root (Đang bảo trì)
+                            </button>
+                            
+                            <button class="maintenance-btn">
+                                🔴 Drip Root (Đang bảo trì)
+                            </button>
+                            <br>
+                            <span style="color: var(--text-muted); font-size: 13px;">Vui lòng quay lại sau. Server đang được fix lỗi an toàn.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Hàm kiểm tra đăng nhập
+        function checkLogin() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const errorText = document.getElementById('error-text');
+
+            // Kiểm tra user và pass đã chỉ định
+            if (user === 'khoabug111' && pass === 'khoa2001@') {
+                // Đăng nhập thành công -> Ẩn login, hiện app
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('app-screen').style.display = 'flex';
+                document.title = "Drip Client Vietnam - Home";
+            } else {
+                // Thất bại -> Báo lỗi
+                errorText.style.display = 'block';
+            }
+        }
+
+        // Bắt sự kiện nhấn Enter ở ô mật khẩu
+        document.getElementById("password").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                checkLogin();
+            }
+        });
+
+        // Hàm chuyển đổi các Tab (Kênh)
+        function switchTab(tabId, channelName) {
+            // Đổi tiêu đề kênh ở Header
+            document.getElementById('current-channel-name').innerText = channelName;
+
+            // Ẩn tất cả các tab content
+            document.getElementById('tab-thong-bao').classList.add('hidden');
+            document.getElementById('tab-key-drip').classList.add('hidden');
+            document.getElementById('tab-drip-status').classList.add('hidden');
+
+            // Hiện tab được chọn
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            // Đổi màu highlight cho danh sách kênh (sidebar)
+            const items = document.querySelectorAll('.channel-item');
+            items.forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Tự động đóng sidebar nếu đang ở chế độ mobile
+            const sidebar = document.getElementById('sidebar');
+            if(sidebar.classList.contains('show')) {
+                sidebar.classList.remove('show');
+            }
+        }
+
+        // Hàm bật/tắt Sidebar trên điện thoại (Nút 3 gạch)
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('show');
+        }
+    </script>
+</body>
+</html>
